@@ -1,0 +1,9 @@
+{
+  "name": "ban-ca-go-phim-server",
+  "version": "1.0.0",
+  "description": "Máy chủ riêng cho game Bắn cá luyện gõ phím: trang game, phòng đấu trực tuyến và bảng xếp hạng chung",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
