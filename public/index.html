@@ -109,6 +109,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .mode b{display:block;font-family:"Baloo 2";font-size:17px;line-height:1.1}
   .mode small{color:var(--mut);font-size:12.5px}
   .mode.sel,.cp.sel{border-color:var(--gold);background:#0b4474}
+  #langs .mode{flex:1 1 170px}#langs .mode small{display:block}
   .cp{background:#07335a;border:2px solid transparent;color:var(--ink);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:600}
   #lvPrev{margin-top:8px;font-size:14px;color:var(--mut)}#lvPrev b{color:#fff}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
@@ -185,13 +186,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <div id="lobby"></div>
             <div class="row"><button class="btn" id="bRace" disabled>Bắt đầu trận cho cả phòng</button></div>
           </div>
+          <div id="langBox">
+            <label class="f">Ngôn ngữ gõ</label>
+            <div class="modes" id="langs"></div>
+            <p class="tip" id="langNote" style="margin-top:6px"></p>
+          </div>
           <div id="lvBox">
             <label class="f">Cấp bắt đầu</label>
             <div class="chips" id="chips"></div>
             <div id="lvPrev"></div>
           </div>
           <div class="row"><button class="btn" id="bStart">Đăng nhập và chơi</button><button class="btn alt" id="bSetStart">Cài đặt</button></div>
-          <p class="tip">Mẹo: tắt Unikey/EVKey (chuyển sang chữ E). Muốn gõ có dấu, bật "Gõ Telex" trong Cài đặt: game tự ghép dấu. Esc để tạm dừng, Enter để thả bom, Backspace để bỏ chọn cá.</p>
+          <p class="tip">Mẹo: tắt Unikey/EVKey (chuyển sang chữ E). Muốn gõ tiếng Việt có dấu, chọn Telex hoặc VNI ở mục Ngôn ngữ gõ: game tự ghép dấu. Esc để tạm dừng, Enter để thả bom, Backspace để bỏ chọn cá.</p>
         </div>
         <div class="prof" id="prof"></div>
       </div>
@@ -219,7 +225,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               <h3 style="margin-top:14px">Các loài trong biển</h3><div class="grid" id="species" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:6px"></div><h3 style="margin-top:14px">Các chế độ</h3>
               <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
                 <div class="it"><b>Thử thách hằng ngày</b><small>60 giây, cùng một bộ chữ cho mọi người trong ngày</small></div>
-                <div class="it"><b>Gõ Telex</b><small>Chữ có dấu; gõ "tieengs" để ra "tiếng"</small></div>
+                <div class="it"><b>11 ngôn ngữ gõ</b><small>Việt Telex/VNI, Anh, Nhật, Trung, Pháp, Tây Ban Nha, Đức, lập trình…</small></div>
                 <div class="it"><b>Đoạn văn của tôi</b><small>Dán văn bản vào Cài đặt, cá mang lần lượt từng từ</small></div>
                 <div class="it"><b>Cơn sốt</b><small>Mỗi 25 combo: điểm ×2</small></div>
               </div>
@@ -360,8 +366,8 @@ const chars=(s,a,b)=>{let n=a+(RT()*(b-a+1)|0),o='';for(let i=0;i<n;i++)o+=s[RT(
 const cap=w=>w?w[0].toUpperCase()+w.slice(1):w;
 
 /* ================= Cài đặt ================= */
-const DEF={speed:100,density:100,lives:5,dur:60,nocase:false,forgive:false,autoswitch:false,bignext:false,telex:false,font:'m',kb:true,finger:true,contrast:false,fx:true,shake:true,vol:70,lang:'mix',custom:'',blur:true};
-let CFG=(()=>{let c={};try{c=JSON.parse(localStorage.getItem('bcgp_cfg')||'{}')}catch(e){}return Object.assign({},DEF,c)})();
+const DEF={speed:100,density:100,lives:5,dur:60,nocase:false,forgive:false,autoswitch:false,bignext:false,font:'m',kb:true,finger:true,contrast:false,fx:true,shake:true,vol:70,lang:'mix',customMode:'plain',custom:'',blur:true};
+let CFG=(()=>{let c={};try{c=JSON.parse(localStorage.getItem('bcgp_cfg')||'{}')}catch(e){}if(c.telex){if(c.lang==='custom')c.customMode='telex';else c.lang='vi-telex'}delete c.telex;return Object.assign({},DEF,c)})();
 const saveCfg=()=>{try{localStorage.setItem('bcgp_cfg',JSON.stringify(CFG))}catch(e){}};
 const SETS=[
  ['Tốc độ và độ khó'],
@@ -370,7 +376,6 @@ const SETS=[
  ['lives','sel','Số mạng (Phiêu lưu, thi sinh tồn)',[[3,'3 mạng'],[5,'5 mạng'],[7,'7 mạng'],[10,'10 mạng']]],
  ['dur','sel','Thời lượng chế độ tính giờ và đấu trực tuyến',[[30,'30 giây'],[60,'60 giây'],[90,'90 giây'],[120,'120 giây']]],
  ['Hỗ trợ gõ'],
- ['telex','chk','Gõ tiếng Việt có dấu kiểu Telex','Chữ trên cá có dấu, game tự ghép dấu khi bạn gõ Telex. Hãy tắt Unikey.'],
  ['nocase','chk','Không phân biệt chữ hoa và chữ thường'],
  ['forgive','chk','Chế độ nhẹ nhàng: gõ sai không mất combo'],
  ['autoswitch','chk','Gõ sai thì tự chuyển sang con cá khác khớp phím đó'],
@@ -385,7 +390,8 @@ const SETS=[
  ['Âm thanh'],
  ['vol','range','Âm lượng',{min:0,max:100,step:10,u:'%'}],
  ['Bộ từ luyện tập'],
- ['lang','sel','Nguồn từ',[['mix','Tiếng Việt không dấu + tiếng Anh'],['vi','Tiếng Việt'],['en','Tiếng Anh'],['custom','Đoạn văn của tôi']]],
+ ['lang','sel','Ngôn ngữ gõ',null],
+ ['customMode','sel','Kiểu gõ cho đoạn văn của tôi',[['plain','Không dấu (tự bỏ dấu)'],['telex','Có dấu, gõ Telex'],['vni','Có dấu, gõ VNI']]],
  ['custom','txt','Dán đoạn văn hoặc danh sách từ của bạn','Cá sẽ mang lần lượt từng từ theo đúng thứ tự. Khi không bật Telex, dấu được bỏ tự động.'],
  ['Khác'],
  ['blur','chk','Tự tạm dừng khi chuyển sang tab khác'],
@@ -415,17 +421,68 @@ function telexTok(tok){
   return out+tone+tail;
 }
 const telex=s=>s.split(' ').map(telexTok).join(' ');
-const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
-let WD={telex:false,custom:[],ci:0,short:SV.concat(SE),long:LV.concat(LE),phr:PV.concat(PE)};
-function applyWords(fair){
-  const lang=fair?'mix':CFG.lang,tx=fair?false:CFG.telex;
-  WD={telex:tx,custom:[],ci:0,short:[],long:[],phr:[]};
-  if(lang==='custom'){
-    let t=String(CFG.custom||'').split(/\s+/).filter(Boolean).slice(0,3000);
-    t=tx?t.filter(w=>/^[\x21-\x7e]+$/.test(telexTok(w))):t.map(strip).filter(w=>/^[\x21-\x7e]+$/.test(w));
-    if(t.length>=3)WD.custom=t;
+const TONEV={'\u0301':'1','\u0300':'2','\u0309':'3','\u0303':'4','\u0323':'5'};
+function vniTok(tok){
+  const m=tok.match(/^([\s\S]*?)([^\p{L}]*)$/u),core=m[1],tail=m[2];let out='',tone='';
+  for(const ch of core.normalize('NFD')){
+    if(TONEV[ch])tone=TONEV[ch];
+    else if(ch==='\u0302')out+='6';
+    else if(ch==='\u031B')out+='7';
+    else if(ch==='\u0306')out+='8';
+    else if(ch==='đ')out+='d9';else if(ch==='Đ')out+='D9';
+    else out+=ch;
   }
-  const vi=lang!=='en',en=lang!=='vi';
+  return out+tone+tail;
+}
+const vni=s=>s.split(' ').map(vniTok).join(' ');
+const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+const deTr=s=>s.replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss');
+const SP=x=>x.split('|');
+const JA1=[['さかな','sakana'],['うみ','umi'],['そら','sora'],['ねこ','neko'],['いぬ','inu'],['みず','mizu'],['やま','yama'],['はな','hana'],['ほし','hoshi'],['つき','tsuki'],['かぜ','kaze'],['あめ','ame'],['すし','sushi'],['さくら','sakura'],['げんき','genki'],['えき','eki'],['くるま','kuruma'],['ゆき','yuki']];
+const JA2=[['ありがとう','arigatou'],['ともだち','tomodachi'],['がっこう','gakkou'],['せんせい','sensei'],['たべもの','tabemono'],['でんしゃ','densha'],['おはよう','ohayou'],['ベトナム','betonamu'],['コーヒー','ko-hi-'],['ゲーム','ge-mu'],['キーボード','ki-bo-do'],['あたらしい','atarashii'],['おいしい','oishii'],['きれい','kirei'],['ひこうき','hikouki'],['でんわ','denwa'],['ひかり','hikari']];
+const JA3=[['おはよう ございます','ohayou gozaimasu'],['よろしく おねがいします','yoroshiku onegaishimasu'],['いただきます','itadakimasu'],['おやすみ なさい','oyasumi nasai'],['がんばって','ganbatte'],['また あした','mata ashita']];
+const ZH1=[['鱼','yu'],['海','hai'],['水','shui'],['山','shan'],['天','tian'],['花','hua'],['猫','mao'],['狗','gou'],['书','shu'],['茶','cha'],['月','yue'],['星','xing'],['风','feng'],['云','yun'],['人','ren'],['大','da']];
+const ZH2=[['你好','nihao'],['谢谢','xiexie'],['朋友','pengyou'],['学习','xuexi'],['中国','zhongguo'],['越南','yuenan'],['老师','laoshi'],['学生','xuesheng'],['电脑','diannao'],['键盘','jianpan'],['游戏','youxi'],['快乐','kuaile'],['再见','zaijian'],['大海','dahai'],['月亮','yueliang'],['喜欢','xihuan'],['加油','jiayou'],['工程师','gongchengshi']];
+const ZH3=[['早上好','zaoshanghao'],['我爱学习','woaixuexi'],['欢迎光临','huanyingguanglin'],['一路平安','yilupingan'],['新年快乐','xinniankuaile'],['你好吗','nihaoma']];
+const FR1=SP('bonjour|merci|mer|ami|chat|chien|lune|livre|jouer|rouge|bleu|vert|pain|eau|fleur|école|été|café|frère|mère|tête|fête');
+const FR2=SP('poisson|maison|soleil|étoile|bateau|rapide|clavier|apprendre|français|famille|musique|bonsoir|fenêtre|déjà|élève|leçon');
+const FR3=SP("bonne nuit|à bientôt|merci beaucoup|ça va|s'il vous plaît|bon appétit");
+const ES1=SP('hola|gracias|mar|pez|sol|luna|gato|perro|casa|libro|agua|rojo|azul|verde|sí|más|niño|año');
+const ES2=SP('escuela|playa|amigo|estrella|barco|rápido|teclado|aprender|español|familia|música|mañana|corazón|canción|teléfono');
+const ES3=SP('buenas noches|muchas gracias|hasta luego|por favor|te quiero|buen trabajo');
+const DE1=SP('hallo|danke|Meer|Fisch|Haus|Buch|Katze|Hund|Sonne|Mond|Stern|Boot|grün|schön|Tür|Käse');
+const DE2=SP('Schule|Freund|schnell|Tastatur|lernen|deutsch|Familie|spielen|Musik|Straße|Mädchen|Größe|Frühling|müde|Brücke');
+const DE3=SP('guten Morgen|vielen Dank|gute Nacht|bis später|alles gut|schönes Wetter');
+const CO1=SP('let|if|for|int|def|x=1|i++|{}|()|[]|=>|!=|==|&&|<br>|x+=2|a[i]|fn()|return|null');
+const CO2=SP('let x = 0;|if (a > b) {|return a + b;|print("hi")|def main():|const arr = [];|x += 1|while (true)|console.log(x);|import os|arr.push(x);|len(s)|#include <stdio.h>|int main() {|SELECT * FROM t;|<div class="a">|npm install|git add .');
+const CO3=SP('for i in range(10):|for (let i = 0; i < n; i++) {|if (x % 2 == 0) {|printf("%d", n);|def add(a, b): return a + b|git commit -m "fix bug"|const sum = a + b * 2;|<a href="/home">Home</a>');
+const LANGS=[
+ {id:'vi-telex',name:'Tiếng Việt có dấu · Telex',short:'Telex',ex:'tiếng → tieengs',w1:VT1,w2:VT2,conv:telex,cap:1},
+ {id:'vi-vni',name:'Tiếng Việt có dấu · VNI',short:'VNI',ex:'tiếng → tie6ng1',w1:VT1,w2:VT2,conv:vni,cap:1},
+ {id:'vi',name:'Tiếng Việt không dấu',short:'Việt',ex:'ca vang, bien xanh',rows:1,vi:1},
+ {id:'en',name:'Tiếng Anh',short:'Anh',ex:'ocean, keyboard',rows:1,en:1},
+ {id:'mix',name:'Việt không dấu + Anh',short:'Việt + Anh',ex:'ca, sea, thuyen',rows:1,vi:1,en:1},
+ {id:'ja',name:'Tiếng Nhật · Romaji',short:'Nhật',ex:'さかな → sakana',w1:JA1,w2:JA2,phr:JA3},
+ {id:'zh',name:'Tiếng Trung · Pinyin',short:'Trung',ex:'你好 → nihao',w1:ZH1,w2:ZH2,phr:ZH3},
+ {id:'fr',name:'Tiếng Pháp',short:'Pháp',ex:'école → ecole',w1:FR1,w2:FR2,phr:FR3,conv:strip,cap:1},
+ {id:'es',name:'Tiếng Tây Ban Nha',short:'Tây Ban Nha',ex:'niño → nino',w1:ES1,w2:ES2,phr:ES3,conv:strip,cap:1},
+ {id:'de',name:'Tiếng Đức',short:'Đức',ex:'grün → gruen',w1:DE1,w2:DE2,phr:DE3,conv:deTr},
+ {id:'code',name:'Lập trình (code)',short:'Code',ex:'if (a > b) {',w1:CO1,w2:CO2,phr:CO3},
+ {id:'custom',name:'Đoạn văn của tôi',short:'Đoạn văn',ex:'dán văn bản trong Cài đặt'}
+];
+const langOf=id=>LANGS.find(l=>l.id===id)||LANGS[4];
+let WD={L:LANGS[4],conv:null,custom:[],ci:0,short:SV.concat(SE),long:LV.concat(LE),phr:PV.concat(PE)};
+function applyWords(fair,forced){
+  let id=forced||(fair?'mix':CFG.lang);
+  const L=langOf(id);
+  WD={L,conv:L.conv||null,custom:[],ci:0,short:[],long:[],phr:[]};
+  if(L.id==='custom'){
+    const cm=CFG.customMode;WD.conv=cm==='telex'?telex:cm==='vni'?vni:null;
+    let t=String(CFG.custom||'').split(/\s+/).filter(Boolean).slice(0,3000);
+    t=cm==='telex'?t.filter(w=>/^[\x21-\x7e]+$/.test(telexTok(w))):cm==='vni'?t.filter(w=>/^[\x21-\x7e]+$/.test(vniTok(w))):t.map(strip).filter(w=>/^[\x21-\x7e]+$/.test(w));
+    if(t.length>=3)WD.custom=t;else{WD.L=langOf('mix');WD.conv=null}
+  }
+  const R2=WD.L,vi=R2.vi||R2.id==='custom',en=R2.en||R2.id==='custom';
   WD.short=[...(vi?SV:[]),...(en?SE:[])];WD.long=[...(vi?LV:[]),...(en?LE:[])];WD.phr=[...(vi?PV:[]),...(en?PE:[])];
 }
 const GENS={
@@ -440,6 +497,7 @@ const GENS={
   phrase:()=>pick(WD.phr),
   pro:()=>{const w=pick(RT()<.5?WD.short:WD.long);return (RT()<.5?cap(w):w)+(RT()<.4?chars('0123456789',1,1):'')+pick(PUN)}
 };
+const NAMESW=['Từ ngắn','Từ ngắn','Từ ngắn','Từ ngắn','Ôn từ ngắn','Từ ngắn và dài','Từ ngắn và dài','Từ dài','Từ dài','Cụm từ'];
 const PRIMARY=[null,'home','home2','top','bottom','mix','short','long','cap','num','phrase'];
 const NAMES10=['Hàng phím cơ sở','Thêm G và H','Hàng trên','Hàng dưới','Ôn ba hàng phím','Từ ngắn','Từ dài','Chữ hoa (Shift)','Số và ký hiệu','Cụm hai từ'];
 const DESC10=['a s d f j k l ;','a s d f g h j k l','q w e r t y u i o p','z x c v b n m , .','Trộn ba hàng phím','ca, sea, boat…','dolphin, thuyen…','Ocean, Boat…','0-9 ( ) [ ] "','ca vang, bien xanh…'];
@@ -467,22 +525,31 @@ const RANKS=[[1,'Cá con'],[5,'Ngư dân'],[10,'Thuyền phó'],[20,'Thuyền tr
 const rankOf=n=>RANKS.filter(r=>n>=r[0]).pop()[1];
 function spec(n){
   return{n,time:4+12*Math.exp(-(n-1)/9),spawn:.9+2.8*Math.exp(-(n-1)/10),max:Math.min(10,3+Math.floor(n/4)),
-    name:n<=10?NAMES10[n-1]:zoneName(n)+' · tầng '+((n-1)%10+1),
-    desc:n<=10?DESC10[n-1]:'Trộn tất cả'+(n>20?', chuỗi dài hơn':''),
+    name:n<=10?(WD.L.rows?NAMES10:NAMESW)[n-1]:zoneName(n)+' · tầng '+((n-1)%10+1),
+    desc:WD.L.rows?(n<=10?DESC10[n-1]:'Trộn tất cả'+(n>20?', chuỗi dài hơn':'')):WD.L.name+', ví dụ '+WD.L.ex,
     boss:n%5===0,need:Math.min(18,10+Math.floor((n-1)/10)*2)}
 }
-const mk=d=>WD.telex?{t:telex(d),d}:{t:d,d:null};
+const mk=d=>{if(!WD.conv)return{t:d,d:null};const k=WD.conv(d);return k===d?{t:d,d:null}:{t:k,d}};
+function mkL(it,capIt){if(Array.isArray(it))return{t:it[1],d:it[0]};let d=capIt?cap(it):it;const k=WD.L.conv?WD.L.conv(d):d;return k===d?{t:d,d:null}:{t:k,d}}
+function joinIt(a){const hasD=a.some(x=>x.d);return{t:a.map(x=>x.t).join(' '),d:hasD?a.map(x=>x.d||x.t).join(' '):null}}
 function nextCustom(k){const a=WD.custom,o=[];for(let i=0;i<k;i++){o.push(a[WD.ci%a.length]);WD.ci++}return o.join(' ')}
 function genItem(n){
   if(WD.custom.length)return mk(nextCustom(n>=10&&RT()<.5?2:1));
-  if(WD.telex){let d;if(n<=4)d=pick(VT1);else if(n<=7)d=pick(RT()<.5?VT1:VT2);else if(n<=9)d=cap(pick(VT2));else d=RT()<.5?pick(VT2)+' '+pick(VT1):cap(pick(VT2));return mk(d)}
-  if(G.weak.length&&(G.mode==='practice'||n>=5)&&Math.random()<(G.mode==='practice'?.55:.18))return mk(weakGen());
+  const L=WD.L;
+  if(!L.rows){
+    if(n<=4)return mkL(pick(L.w1));
+    if(n<=7)return mkL(pick(RT()<.5?L.w1:L.w2));
+    if(n<=9)return mkL(pick(L.w2),L.cap&&RT()<.5);
+    if(L.phr&&RT()<.5)return mkL(pick(L.phr));
+    return joinIt([mkL(pick(L.w2)),mkL(pick(L.w1))]);
+  }
+  if(G.weak.length&&(G.mode==='practice'||n>=5)&&Math.random()<(G.mode==='practice'?.55:.18))return{t:weakGen(),d:null};
   let k=PRIMARY[n];
   if(k==='mix')k=pick(['home2','top','bottom','short']);
   if(!k)k=pick(['short','long','cap','num','phrase','pro','long','cap','pro']);
   let s=GENS[k]();
   if(n>10&&s.length<9&&RT()<Math.min(.45,(n-10)*.02))s+=' '+GENS[pick(['short','cap','num'])]();
-  return mk(s);
+  return{t:s,d:null};
 }
 function weakGen(){
   const k=pick(G.weak,Math.random);
@@ -492,10 +559,14 @@ function weakGen(){
 function bossItem(n){
   const k=Math.min(7,3+Math.floor(n/10));
   if(WD.custom.length)return mk(nextCustom(k));
+  const L=WD.L;
+  if(!L.rows){
+    const raw=[];for(let i=0;i<k;i++)raw.push(pick(RB()<.5?L.w1:L.w2,RB));
+    return joinIt(raw.map((x,i)=>mkL(x,L.cap&&i===0&&n>=8)));
+  }
   const ws=[];
-  if(WD.telex){for(let i=0;i<k;i++)ws.push(pick(RB()<.5?VT1:VT2,RB));let s=ws.join(' ');if(n>=8)s=cap(s);if(n>=10)s+='.';return mk(s)}
   for(let i=0;i<k;i++)ws.push(n<8?pick(WD.short,RB):pick(RB()<.5?WD.short:WD.long.concat(WD.phr),RB));
-  let s=ws.join(' ');if(n>=8)s=cap(s);if(n>=10)s+=pick(['.','!','?'],RB);return mk(s);
+  let s=ws.join(' ');if(n>=8)s=cap(s);if(n>=10)s+=pick(['.','!','?'],RB);return{t:s,d:null};
 }
 
 /* ================= Lưu trữ hồ sơ ================= */
@@ -530,7 +601,7 @@ const ACH=[
   ['perfect','Hoàn hảo','Qua một cấp không gõ sai phím nào',40],['fever','Cơn sốt','Kích hoạt Cơn sốt',20],['gold10','Kho báu','Bắt 10 cá vàng trong một lượt',50],
   ['streak3','Chăm chỉ','Luyện tập 3 ngày liên tiếp',40],['streak7','Kỷ luật thép','Luyện tập 7 ngày liên tiếp',120],['daily','Mục tiêu ngày','Bắt 100 cá trong một ngày',30],
   ['t60','Nước rút','Đạt 3.000 điểm ở chế độ tính giờ',60],['dly','Thử thách hôm nay','Hoàn thành thử thách hằng ngày',30],
-  ['tlx','Tay gõ Telex','Bắt 50 cá khi bật Telex trong một lượt',40],['onl','Ra khơi cùng bạn','Hoàn thành một trận đấu trực tuyến',30],['onw','Vô địch phòng','Về nhất một trận trực tuyến từ 2 người',80]
+  ['tlx','Tay gõ đa ngữ','Bắt 50 cá mang chữ có dấu hoặc chữ nước ngoài trong một lượt',40],['onl','Ra khơi cùng bạn','Hoàn thành một trận đấu trực tuyến',30],['onw','Vô địch phòng','Về nhất một trận trực tuyến từ 2 người',80]
 ];
 const MODES=[['adv','Phiêu lưu','5 mạng, cấp vô hạn'],['time','Thử thách thời gian','Ghi điểm nhiều nhất'],['daily','Thử thách hằng ngày','Cùng đề cho mọi người hôm nay'],['practice','Luyện phím yếu','Không mất mạng'],['multi','Nhiều người cùng máy','2–8 người thay phiên'],['online','Đấu trực tuyến','Cùng phòng, cùng lúc']];
 
@@ -591,11 +662,11 @@ const easy=k=>!(G&&G.fair)&&CFG[k];
 
 function newGame(o){
   const prof=!o.noProfile,u=prof?P.up:{};
-  applyWords(o.fair);
+  applyWords(o.fair,o.lang);
   G={run:true,paused:false,mode:o.mode,rules:o.rules,fair:!!o.fair,noProfile:!prof,t:0,active:0,lives:o.lives,maxLives:o.lives,level:o.lv,lvCaught:0,lvBad:0,lvOk:0,caught:0,score:0,ok:0,bad:0,combo:0,maxCombo:0,golds:0,bosses:0,tlx:0,
      fish:[],parts:[],bolts:[],pops:[],target:null,spawnT:1,holdUntil:1.5,slowUntil:0,shortUntil:0,freezeUntil:0,feverUntil:0,
      shield:u.shield|0,bombs:u.bomb|0,bossOut:false,bossRetry:0,timeLeft:o.dur||60,shake:0,flash:0,ang:-Math.PI/2,
-     weak:prof&&!o.fair&&!WD.telex?weakKeys(P):[],newAch:[],startMax:P.maxLv,pushT:0,player:o.player||P.name};
+     weak:prof&&!o.fair&&WD.L.rows&&!WD.custom.length?weakKeys(P):[],newAch:[],startMax:P.maxLv,pushT:0,player:o.player||P.name};
   ['start','over','pause','turn','podium','settings'].forEach(i=>show(i,false));
   $('bPause').textContent='Tạm dừng';
   updHUD();const s=spec(G.level);banner('Cấp '+G.level,s.name);
@@ -1021,7 +1092,7 @@ const acc=()=>{const n=G.ok+G.bad;return n?Math.round(G.ok/n*100):100};
 function updHUD(){
   if(!G)return;
   $('hName').textContent=G.player;
-  $('hMode').textContent=G.mode==='multi'&&M?`Hiệp ${M.round}/${M.rounds} · lượt ${M.idx+1}/${M.players.length}`:(MODES.find(m=>m[0]===G.mode)||['','Chơi'])[1]+(WD.telex?' · Telex':'');
+  $('hMode').textContent=G.mode==='multi'&&M?`Hiệp ${M.round}/${M.rounds} · lượt ${M.idx+1}/${M.players.length}`:(MODES.find(m=>m[0]===G.mode)||['','Chơi'])[1]+' · '+WD.L.short;
   $('hLives').innerHTML=G.rules==='lives'?Array.from({length:G.maxLives},(_,i)=>`<span class="${i<G.lives?'':'off'}">♥</span>`).join(''):`<span style="font-size:15px">${G.rules==='time'?'Tính giờ':'Không mất mạng'}</span>`;
   $('hShield').textContent=G.shield?'Khiên ×'+G.shield:'';
   const s=spec(G.level);
@@ -1194,7 +1265,7 @@ function renderLobby(){
 }
 function startRace(){
   if(!O.r)return;
-  const go={id:Math.random().toString(36).slice(2,10),seed:Math.random()*2**31|0,at:Date.now()+4000,dur:CFG.dur,lv:startLv};
+  const go={id:Math.random().toString(36).slice(2,10),seed:Math.random()*2**31|0,at:Date.now()+4000,dur:CFG.dur,lv:startLv,lang:CFG.lang==='custom'?'mix':CFG.lang};
   pres({nm:($('nm').value.trim()||'Người chơi').slice(0,20),go});armRace(go);
 }
 function watchGo(){
@@ -1204,17 +1275,17 @@ function watchGo(){
   if(best&&best.id!==O.goId&&best.at>Date.now()-2500&&best.at<Date.now()+10000)armRace(best);
 }
 function armRace(go){
-  O.goId=go.id;O.go={id:go.id,seed:go.seed|0,at:go.at,dur:clamp(num(go.dur,60),30,120),lv:clamp(num(go.lv,1)|0,1,60)};
+  O.goId=go.id;O.go={id:go.id,seed:go.seed|0,at:go.at,dur:clamp(num(go.dur,60),30,120),lv:clamp(num(go.lv,1)|0,1,60),lang:LANGS.some(l=>l.id===go.lang&&l.id!=='custom')?go.lang:'mix'};
   O.resShown=false;
   mode='online';renderStart();show('start',false);show('over',false);audio();
   const cd=$('cd');show('cd',true);
-  const tick=()=>{const s=Math.ceil((O.go.at-Date.now())/1000);if(s<=0){show('cd',false);launchRace();return}$('cdN').textContent=Math.min(s,9);$('cdP').textContent='Trận '+O.go.dur+' giây · cấp '+O.go.lv+' · bắt đầu sau';sfx.tick();setTimeout(tick,Math.min(1000,O.go.at-Date.now()+30))};
+  const tick=()=>{const s=Math.ceil((O.go.at-Date.now())/1000);if(s<=0){show('cd',false);launchRace();return}$('cdN').textContent=Math.min(s,9);$('cdP').textContent='Trận '+O.go.dur+' giây · cấp '+O.go.lv+' · '+langOf(O.go.lang).name+' · bắt đầu sau';sfx.tick();setTimeout(tick,Math.min(1000,O.go.at-Date.now()+30))};
   tick();
 }
 function launchRace(){
   RT=mulberry(O.go.seed);RB=mulberry(O.go.seed^0x5bd1e995);
   P=getP($('nm').value);P.name=$('nm').value.trim()||'Người chơi';
-  newGame({mode:'online',rules:'time',lives:5,dur:O.go.dur,lv:O.go.lv,fair:true});
+  newGame({mode:'online',rules:'time',lives:5,dur:O.go.dur,lv:O.go.lv,fair:true,lang:O.go.lang});
   pres({nm:P.name.slice(0,20),st:'play',gid:O.goId,sc:0,lv:O.go.lv,w:0});
   $('live').style.display='block';renderLive();
 }
@@ -1266,6 +1337,9 @@ async function loadCloud(){
 /* ================= Màn hình chính ================= */
 function checkpoints(){const a=[];for(let l=1;l<=P.maxLv;l+=5)a.push(l);if(mode==='practice'||mode==='multi'||mode==='online')for(let l=1;l<=10;l++)if(!a.includes(l))a.push(l);return a.sort((x,y)=>x-y)}
 function renderStart(){
+  if(!(G&&G.run))applyWords(false);
+  $('langs').innerHTML=LANGS.map(l=>`<button class="mode${CFG.lang===l.id?' sel':''}" data-lang="${l.id}"><b>${esc(l.name)}</b><small>${esc(l.ex)}</small></button>`).join('');
+  $('langNote').textContent=mode==='daily'?'Thử thách hằng ngày luôn dùng Việt không dấu + Anh để mọi người cùng một đề.':mode==='online'?'Trận trực tuyến dùng ngôn ngữ của người bấm bắt đầu.':CFG.lang==='custom'?(WD.custom.length?'Đang dùng '+CFG.custom.trim().split(/\s+/).length+' từ từ đoạn văn của bạn. Sửa đoạn văn và kiểu gõ trong Cài đặt.':'Chưa có đoạn văn: mở Cài đặt, dán văn bản vào ô "Đoạn văn của tôi".'):'';
   $('modes').innerHTML=MODES.map(([k,n,d])=>`<button class="mode${mode===k?' sel':''}" data-m="${k}"><b>${n}</b><small>${d}</small></button>`).join('');
   $('soloBox').hidden=mode==='multi';$('multiBox').hidden=mode!=='multi';$('onBox').hidden=mode!=='online';$('lvBox').hidden=mode==='daily';
   $('bStart').hidden=mode==='online';
@@ -1286,7 +1360,7 @@ function renderStart(){
    <div class="goal"><small>Mục tiêu hôm nay: bắt 100 cá · <b>${Math.min(td,100)}/100</b></small><i><u style="width:${Math.min(100,td)}%"></u></i></div>
    <div><small style="color:var(--mut)">Thử thách hôm nay:</small> <b>${dl?dl.toLocaleString('vi-VN')+' điểm':'chưa chơi'}</b></div>
    <div class="weak">${wk.length?'Phím hay gõ sai: '+wk.map(k=>`<kbd>${k===' '?'Space':esc(k)}</kbd>`).join(''):'<small style="color:var(--mut)">Chơi vài lượt để game tìm ra phím bạn hay gõ sai.</small>'}</div>
-   <div><small style="color:var(--mut)">Bộ từ: ${esc({mix:'Việt không dấu + Anh',vi:'Tiếng Việt',en:'Tiếng Anh',custom:'Đoạn văn của tôi'}[CFG.lang])}${CFG.telex?' · gõ Telex có dấu':''}</small></div>`;
+   <div><small style="color:var(--mut)">Ngôn ngữ gõ: ${esc(langOf(CFG.lang).name)}</small></div>`;
   const got=Object.keys(P.ach).length;
   $('achList').innerHTML=`<div class="it" style="grid-column:1/-1"><b>Đã mở ${got}/${ACH.length} thành tích</b></div>`+ACH.map(([k,n,d,r])=>`<div class="it ${P.ach[k]?'got':'lock'}"><b>${n}</b><small>${d}</small><small style="color:var(--gold)">+${r} ngọc trai${P.ach[k]?' · đã đạt':''}</small></div>`).join('');
   $('shopList').innerHTML=SHOP.map(it=>{const lv=P.up[it.k]|0,c=it.cost[lv];return`<div class="it"><b>${it.name}</b><small>${it.desc}</small><span class="pips">${'●'.repeat(lv)}${'○'.repeat(3-lv)}</span><button class="buy" data-b="${it.k}" ${lv>=3||P.pearls<c?'disabled':''}>${lv>=3?'Đã tối đa':'Mua · '+c+' ngọc'}</button></div>`}).join('');
@@ -1318,6 +1392,7 @@ function drawProgress(){
   }
   $('heat').innerHTML=KROWS.map(r=>`<div>${[...r].map(k=>{const v=P.keys[k],t=v?v[0]+v[1]:0,rt=t?v[1]/t:0;const c=!t?'#123f63':`hsl(${Math.round(140-Math.min(1,rt*5)*140)} 65% ${t<5?30:40}%)`;return`<span style="background:${c}" title="${esc(k)}: ${t?Math.round(rt*100)+'% sai trong '+t+' lần':'chưa có dữ liệu'}">${esc(k.toUpperCase())}</span>`}).join('')}</div>`).join('');
 }
+$('langs').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;CFG.lang=b.dataset.lang;saveCfg();renderStart();if(CFG.lang==='custom'&&!WD.custom.length)openSettings(false)});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){mode=b.dataset.m;renderStart();if(mode==='online'&&!O.r)joinOnline()}});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.cp');if(b){startLv=+b.dataset.l;renderStart()}});
 $('mpN').addEventListener('click',e=>{const b=e.target.closest('.cp');if(b){mp.n=+b.dataset.n;renderStart()}});
@@ -1369,7 +1444,7 @@ function renderSettings(){
     const sm=typeof o==='string'?`<small>${o}</small>`:'';
     if(t==='chk')return`<div class="sr"><label for="${id}">${l}${sm}</label><input type="checkbox" id="${id}" data-k="${k}" ${v?'checked':''}></div>`;
     if(t==='range')return`<div class="sr"><label for="${id}">${l}</label><span class="rg"><input type="range" id="${id}" data-k="${k}" min="${o.min}" max="${o.max}" step="${o.step}" value="${v}"><output id="${id}_o">${v}${o.u}</output></span></div>`;
-    if(t==='sel')return`<div class="sr"><label for="${id}">${l}</label><select id="${id}" data-k="${k}">${o.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select></div>`;
+    if(t==='sel')return`<div class="sr" ${k==='customMode'?`id="row_cmode" ${CFG.lang==='custom'?'':'hidden'}`:''}><label for="${id}">${l}</label><select id="${id}" data-k="${k}">${(o||LANGS.map(x=>[x.id,x.name])).map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select></div>`;
     if(t==='txt')return`<div class="sr wide" id="row_custom" ${CFG.lang==='custom'?'':'hidden'}><label for="${id}">${l}${typeof o==='string'?`<small>${o}</small>`:''}</label><textarea id="${id}" data-k="${k}" placeholder="Ví dụ: dán một đoạn báo cáo thực tập, bài văn, danh sách từ chuyên ngành…">${esc(v)}</textarea></div>`;
   }).join('');
 }
@@ -1385,8 +1460,8 @@ $('setForm').addEventListener('input',e=>{
 function applyCfg(k){
   kb.classList.toggle('off',!CFG.kb);
   lastHint=undefined;hint(nextChar);
-  if(k==='lang')$('row_custom').hidden=CFG.lang!=='custom';
-  if(G&&G.run&&(k==='lang'||k==='custom'||k==='telex'))applyWords(G.fair);
+  if(k==='lang'){$('row_custom').hidden=CFG.lang!=='custom';$('row_cmode').hidden=CFG.lang!=='custom'}
+  if(G&&G.run&&(k==='lang'||k==='custom'||k==='customMode')&&!G.fair)applyWords(false);
   if(G&&G.run)updHUD();
 }
 function openSettings(fromPause){setFromPause=fromPause;renderSettings();show('settings',true);$('bSetDone').focus()}
